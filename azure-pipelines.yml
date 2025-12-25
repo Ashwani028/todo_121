@@ -1,0 +1,46 @@
+trigger: none
+
+pool: Ajent ka Group
+
+steps:
+- task: TerraformInstaller@1
+  displayName: TerraformInstall
+  inputs:
+    terraformVersion: 'latest'
+
+- task: TerraformTask@5
+  displayName: Terraforminit
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/Parent'
+    backendServiceArm: 'Ajay-Jitendra'
+    backendAzureRmResourceGroupName: 'Storage-Backend-Setup-RG'
+    backendAzureRmStorageAccountName: 'backendstorage59'
+    backendAzureRmContainerName: 'backendcontainer'
+    backendAzureRmKey: 'Ajayinfra.tfstate'
+
+- task: TerraformTask@5
+  displayName: terraformvalidate
+  inputs:
+    provider: 'azurerm'
+    command: 'validate'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/Parent'
+
+- task: TerraformTask@5
+  displayName: Terraformfmt
+  inputs:
+    provider: 'azurerm'
+    command: 'custom'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/Parent'
+    outputTo: 'console'
+    customCommand: 'fmt'
+    environmentServiceNameAzureRM: 'Ajay-Jitendra'
+
+- task: TerraformTask@5
+  displayName: Terraformplan
+  inputs:
+    provider: 'azurerm'
+    command: 'plan'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/Parent'
+    environmentServiceNameAzureRM: 'Ajay-Jitendra'
